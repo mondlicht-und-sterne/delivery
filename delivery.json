@@ -18,5 +18,15 @@
     "zeiten": "Mo-Fr: 07:00 - 20:00\nSa: 08:00 - 18:00\nSo: 10:00 - 14:00",
     "schluss_paket": "18:00",
     "schluss_brief": "-"
+  },
+  {
+    "name": "GLS PaketShop, SPORT SCHMIDT",
+    "adresse": "Elbstraße 4, 01662 Meißen",
+    "lat": 51.163571,
+    "lon": 13.471305,
+    "shop": "GLS",
+    "zeiten": "Mo-Fr: 07:00 - 20:00\nSa: 08:00 - 18:00\nSo: 10:00 - 14:00",
+    "schluss_paket": "18:00",
+    "schluss_brief": "-"
   }
 ]
