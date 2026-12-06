@@ -8,8 +8,7 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}body{font-family:system-ui,Arial,sans-serif;background:#071014;color:#e8e8e8;padding:2rem 1rem}
 h1{font-size:2rem;text-align:center;color:#3aafb0}.sub{text-align:center;opacity:.5;margin-bottom:2rem}.wrap{max-width:750px;margin:0 auto}
-.form{background:#0f1e24;padding:1.5rem;border-radius:14px;margin-bottom:1rem;border:1px solid #1e3a44}
-input,select,textarea{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #234650;background:#071014;color:#e8e8e8;font-family:inherit}textarea{min-height:70px;resize:vertical}
+input,select,textarea{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #234650;background:#071014;color:#e8e8e8;font-family:inherit}
 button{width:100%;padding:13px;border:none;border-radius:8px;background:#3aafb0;color:#071014;font-weight:800;cursor:pointer;margin-top:8px}
 button.small{width:auto;padding:8px 14px;font-size:.85rem;background:#1e3a44;color:#e8e8e8}button.ghost{background:transparent;color:#3aafb0;border:1px solid #234650}button.active{background:#3aafb0;color:#071014;border-color:#3aafb0}
 .card{background:#0f1e24;padding:1.2rem;border-radius:14px;margin-bottom:.8rem;border:1px solid #1e3a44}
@@ -18,10 +17,8 @@ button.small{width:auto;padding:8px 14px;font-size:.85rem;background:#1e3a44;col
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:.6rem}.topbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
 .details{display:none;margin-top:12px;border-top:1px solid #234650;padding-top:12px;white-space:pre-wrap;line-height:1.6}.details.open{display:block}
 .info-box{display:flex;gap:8px;margin-top:10px}.info{flex:1;background:#071014;border:1px solid #234650;border-radius:10px;padding:10px;text-align:center}.info b{display:block;color:#3aafb0;font-size:1.1rem}.info span{font-size:.75rem;opacity:.6}
-.editinput{padding:8px!important;margin:4px 0!important;font-size:.9rem}
 .filter-box{background:#0f1e24;padding:1rem;border-radius:12px;margin-bottom:1rem;border:1px solid #1e3a44;text-align:center}
 .filter-box p{font-size:.9rem;margin-bottom:.6rem;opacity:.7}.filter-box p b{color:#3aafb0}
-label{font-size:.8rem;opacity:.5}
 #map{height:320px;border-radius:14px;border:1px solid #1e3a44;margin-bottom:1rem;z-index:1}
 .map-box{background:#0f1e24;padding:1rem;border-radius:14px;margin-bottom:1rem;border:1px solid #1e3a44}
 .map-box p{font-size:.9rem;margin-bottom:.6rem;opacity:.7;text-align:center}
@@ -39,19 +36,6 @@ label{font-size:.8rem;opacity:.5}
 <p><b>🗺️ Karte:</b> 📮 Gelb = Post &nbsp;•&nbsp; 📦 Blau = GLS</p>
 <div id="map"></div>
 <p id="map-info" style="font-size:.8rem;opacity:.5">Karte lädt...</p>
-</div>
-
-<div class="form">
-<input id="name" placeholder="Name, z.B. Post Hauptbahnhof">
-<input id="adresse" placeholder="Adresse, z.B. Wiener Platz 4, Dresden">
-<select id="shop"><option>Post</option><option>GLS</option></select>
-<input id="info" placeholder="Info, z.B. Nur vorfrankierte Pakete / kein Versand von Reifen">
-<textarea id="zeiten" placeholder="Öffnungszeiten&#10;Mo-Fr: 08:00 - 18:00&#10;Sa: 09:00 - 13:00&#10;So: Geschlossen"></textarea>
-<div style="display:flex;gap:8px">
-<div style="flex:1"><label>Versandschluss Paket 📦</label><input id="schluss_paket" placeholder="z.B. 17:30" type="time"></div>
-<div style="flex:1"><label>Versandschluss Brief ✉️</label><input id="schluss_brief" placeholder="z.B. 18:00" type="time"></div>
-</div>
-<button onclick="addShop()">Shop speichern</button>
 </div>
 
 <div class="filter-box">
@@ -72,7 +56,7 @@ label{font-size:.8rem;opacity:.5}
 </div>
 
 <script>
-let shops=[];let filter='all';let editing=-1;let openId=-1;let map=null;let markers=[];let geoCache={};
+let shops=[];let filter='all';let openId=-1;let map=null;let markers=[];let geoCache={};
 function normalize(s){
   return {
     name: s.name || "Ohne Name",
@@ -95,23 +79,11 @@ async function load(){
       if(arr.length>0){ shops = arr.map(normalize); document.getElementById('load-info').innerText=`Geladen aus delivery.json: ${shops.length} Shops`; initMap(); render(); geocodeAll(); return; }
     }
   }catch(e){}
-  shops = JSON.parse(localStorage.getItem('delivery')||'[]').map(normalize);
-  initMap(); render(); geocodeAll();
-}
-function save(){localStorage.setItem('delivery',JSON.stringify(shops));render();updateMap()}
-function addShop(){
-  let n=document.getElementById('name').value.trim();
-  if(!n) return alert('Wie heißt der Shop?');
-  shops.unshift({name:n,adresse:document.getElementById('adresse').value.trim(),shop:document.getElementById('shop').value,info:document.getElementById('info').value.trim(),zeiten:document.getElementById('zeiten').value.trim(),schluss_paket:document.getElementById('schluss_paket').value,schluss_brief:document.getElementById('schluss_brief').value,lat:null,lon:null});
-  ['name','adresse','info','zeiten','schluss_paket','schluss_brief'].forEach(id=>document.getElementById(id).value='');
-  save(); geocodeAll();
+  document.getElementById('list').innerHTML=`<p style="text-align:center;opacity:.6;padding:2rem">Keine delivery.json gefunden.<br>Bitte delivery.json im gleichen Ordner wie index.html anlegen.</p>`;
+  initMap(); render();
 }
 function setFilter(f){filter=f;['all','post','gls'].forEach(k=>{let el=document.getElementById('f-'+k); if(el) el.classList.toggle('active', (k==='all'&&f==='all')||(k==='post'&&f==='Post')||(k==='gls'&&f==='GLS'))});render();updateMap()}
 function toggleOpen(i){openId=openId===i?-1:i;render()}
-function editShop(i){editing=i;render()}
-function saveEdit(i){shops[i].name=document.getElementById('edit-name-'+i).value;shops[i].adresse=document.getElementById('edit-adresse-'+i).value;shops[i].shop=document.getElementById('edit-shop-'+i).value;shops[i].info=document.getElementById('edit-info-'+i).value;shops[i].zeiten=document.getElementById('edit-zeiten-'+i).value;shops[i].schluss_paket=document.getElementById('edit-paket-'+i).value;shops[i].schluss_brief=document.getElementById('edit-brief-'+i).value;shops[i].lat=null;shops[i].lon=null;editing=-1;save();geocodeAll()}
-function cancelEdit(){editing=-1;render()}
-function del(i){if(confirm(`"${shops[i].name}" wirklich löschen?`)){shops.splice(i,1);save()}}
 function badge(s){ return s.shop==='GLS' ? `<span class="badge gls">📦 GLS</span>` : `<span class="badge post">📮 POST</span>`; }
 function schlussAnzeige(v){ if(!v || v==='-') return '—'; return v + ' Uhr'; }
 function initMap(){
@@ -144,7 +116,7 @@ function updateMap(){
 function focusOnShop(i){
   let s = shops[i];
   if(s.lat && s.lon){ map.setView([s.lat, s.lon], 16); window.scrollTo({top:0, behavior:'smooth'}); }
-  else { alert('Für diesen Shop wurde noch keine Position gefunden. Prüf mal die Adresse.'); }
+  else { alert('Für diesen Shop wurde noch keine Position gefunden. Prüf mal die Adresse in der delivery.json.'); }
 }
 async function geocodeOne(s){
   if(s.lat && s.lon) return;
@@ -159,7 +131,6 @@ async function geocodeOne(s){
 async function geocodeAll(){
   for(let s of shops){ await geocodeOne(s); await new Promise(r=>setTimeout(r,300)); }
   updateMap();
-  localStorage.setItem('delivery',JSON.stringify(shops));
 }
 function render(){
   let q=(document.getElementById('search').value||'').toLowerCase();
@@ -168,15 +139,12 @@ function render(){
   sum.innerHTML=`<b>${shops.length} Shops</b> &nbsp;•&nbsp; 📮 ${postCount} Post &nbsp;•&nbsp; 📦 ${glsCount} GLS ${filter!=='all'?` &nbsp;•&nbsp; <span style="color:#3aafb0">Zeige: ${filter}</span>`:''}`;
   let shown=shops.map((r,idx)=>({r,idx})).filter(({r})=>r.name.toLowerCase().includes(q)||r.adresse.toLowerCase().includes(q)||r.shop.toLowerCase().includes(q)||(r.info||'').toLowerCase().includes(q));
   if(filter!=='all') shown=shown.filter(({r})=>r.shop===filter);
-  if(shown.length===0){list.innerHTML=`<p style="text-align:center;opacity:.4;padding:2rem">Kein Shop gefunden. Leg oben einen neuen an! 📦</p>`;return}
+  if(shown.length===0){list.innerHTML=`<p style="text-align:center;opacity:.4;padding:2rem">Kein Shop gefunden.</p>`;return}
   list.innerHTML=shown.map(({r,idx:i})=>{
-    if(editing===i){
-      return `<div class="card"><label>Name</label><input class="editinput" id="edit-name-${i}" value="${r.name}"><label>Adresse</label><input class="editinput" id="edit-adresse-${i}" value="${r.adresse}"><label>Shop</label><select class="editinput" id="edit-shop-${i}"><option ${r.shop==='Post'?'selected':''}>Post</option><option ${r.shop==='GLS'?'selected':''}>GLS</option></select><label>Info</label><input class="editinput" id="edit-info-${i}" value="${r.info||''}"><label>Öffnungszeiten</label><textarea class="editinput" id="edit-zeiten-${i}">${r.zeiten}</textarea><div style="display:flex;gap:8px"><div style="flex:1"><label>Versandschluss Paket</label><input class="editinput" id="edit-paket-${i}" type="time" value="${r.schluss_paket}"></div><div style="flex:1"><label>Versandschluss Brief</label><input class="editinput" id="edit-brief-${i}" type="time" value="${r.schluss_brief}"></div></div><div class="row"><button class="small" style="background:#3aafb0;color:#071014;font-weight:800" onclick="saveEdit(${i})">✅ Speichern</button><button class="small" onclick="cancelEdit()">Abbrechen</button></div></div>`;
-    }
     return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div><b style="font-size:1.1rem">${r.name}</b><div style="font-size:.9rem;opacity:.7;margin-top:4px">📍 ${r.adresse||'Keine Adresse'}</div>${r.info ? `<div class="hinweis">ℹ️ <b>Info:</b> ${r.info}</div>` : ''}</div>${badge(r)}</div>
     <div class="info-box"><div class="info"><span>📦 VERSANDSCHLUSS PAKET</span><b>${schlussAnzeige(r.schluss_paket)}</b></div><div class="info"><span>✉️ VERSANDSCHLUSS BRIEF</span><b>${schlussAnzeige(r.schluss_brief)}</b></div></div>
     <div class="details ${openId===i?'open':''}"><b>🕐 Öffnungszeiten:</b><br>${r.zeiten||'Keine Öffnungszeiten eingetragen'}</div>
-    <div class="row"><button class="small" onclick="toggleOpen(${i})">${openId===i?'Zuklappen ▲':'Öffnungszeiten ansehen ▼'}</button><button class="small" onclick="focusOnShop(${i})">🗺️ Auf Karte zeigen</button><button class="small" onclick="editShop(${i})">✏️ Bearbeiten</button><button class="small" onclick="del(${i})">Löschen</button></div></div>`;
+    <div class="row"><button class="small" onclick="toggleOpen(${i})">${openId===i?'Zuklappen ▲':'Öffnungszeiten ansehen ▼'}</button><button class="small" onclick="focusOnShop(${i})">🗺️ Auf Karte zeigen</button></div></div>`;
   }).join('');
 }
 load();
