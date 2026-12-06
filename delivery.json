@@ -16,8 +16,7 @@
     "lon": 13.711032,
     "shop": "GLS",
     "zeiten": "Mo-Fr: 07:00 - 20:00\nSa: 08:00 - 18:00\nSo: 10:00 - 14:00",
-    "schluss_paket": "18:00",
-    "schluss_brief": "-"
+    "schluss_paket": "18:00"
   },
   {
     "name": "GLS PaketShop, SPORT SCHMIDT",
@@ -26,7 +25,6 @@
     "lon": 13.471305,
     "shop": "GLS",
     "zeiten": "Mo-Fr: 07:00 - 20:00\nSa: 08:00 - 18:00\nSo: 10:00 - 14:00",
-    "schluss_paket": "18:00",
-    "schluss_brief": "-"
+    "schluss_paket": "18:00"
   }
 ]
