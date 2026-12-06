@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delivery - Post & GLS Shops</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:system-ui,Arial,sans-serif;background:#071014;color:#e8e8e8;padding:2rem 1rem}
+h1{font-size:2rem;text-align:center;color:#3aafb0}.sub{text-align:center;opacity:.5;margin-bottom:2rem}.wrap{max-width:750px;margin:0 auto}
+.form{background:#0f1e24;padding:1.5rem;border-radius:14px;margin-bottom:1rem;border:1px solid #1e3a44}
+input,select,textarea{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #234650;background:#071014;color:#e8e8e8;font-family:inherit}textarea{min-height:70px;resize:vertical}
+button{width:100%;padding:13px;border:none;border-radius:8px;background:#3aafb0;color:#071014;font-weight:800;cursor:pointer;margin-top:8px}
+button.small{width:auto;padding:8px 14px;font-size:.85rem;background:#1e3a44;color:#e8e8e8}button.ghost{background:transparent;color:#3aafb0;border:1px solid #234650}button.active{background:#3aafb0;color:#071014;border-color:#3aafb0}
+.card{background:#0f1e24;padding:1.2rem;border-radius:14px;margin-bottom:.8rem;border:1px solid #1e3a44}
+.badge{font-size:.8rem;font-weight:800;padding:4px 10px;border-radius:20px;display:inline-block}
+.badge.post{background:#ffe600;color:#000}.badge.gls{background:#0033a0;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:.6rem}.topbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+.details{display:none;margin-top:12px;border-top:1px solid #234650;padding-top:12px;white-space:pre-wrap;line-height:1.6}.details.open{display:block}
+.info-box{display:flex;gap:8px;margin-top:10px}.info{flex:1;background:#071014;border:1px solid #234650;border-radius:10px;padding:10px;text-align:center}.info b{display:block;color:#3aafb0;font-size:1.1rem}.info span{font-size:.75rem;opacity:.6}
+.editinput{padding:8px!important;margin:4px 0!important;font-size:.9rem}
+.filter-box{background:#0f1e24;padding:1rem;border-radius:12px;margin-bottom:1rem;border:1px solid #1e3a44;text-align:center}
+.filter-box p{font-size:.9rem;margin-bottom:.6rem;opacity:.7}.filter-box p b{color:#3aafb0}
+label{font-size:.8rem;opacity:.5}
+#map{height:320px;border-radius:14px;border:1px solid #1e3a44;margin-bottom:1rem;z-index:1}
+.map-box{background:#0f1e24;padding:1rem;border-radius:14px;margin-bottom:1rem;border:1px solid #1e3a44}
+.map-box p{font-size:.9rem;margin-bottom:.6rem;opacity:.7;text-align:center}
+.leaflet-popup-content-wrapper{background:#0f1e24;color:#e8e8e8;border:1px solid #234650}.leaflet-popup-tip{background:#0f1e24}.leaflet-popup-content b{color:#fff}
+.pin-post{background:#ffe600;color:#000;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;font-size:16px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.pin-post span{transform:rotate(45deg)}
+.pin-gls{background:#0033a0;color:#fff;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;font-size:16px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.pin-gls span{transform:rotate(45deg)}
+</style></head>
+<body><div class="wrap">
+<h1>📦 DELIVERY</h1><p class="sub">Post & GLS Shops. Öffnungszeiten & Versandschluss.</p>
+
+<div class="map-box">
+<p><b>🗺️ Karte:</b> 📮 Gelb = Post &nbsp;•&nbsp; 📦 Blau = GLS &nbsp;•&nbsp; Tippe auf einen Pin für Details</p>
+<div id="map"></div>
+<p id="map-info" style="font-size:.8rem;opacity:.5">Karte lädt...</p>
+</div>
+
+<div class="form">
+<input id="name" placeholder="Name, z.B. Post Hauptbahnhof">
+<input id="adresse" placeholder="Adresse, z.B. Wiener Platz 4, Dresden">
+<select id="shop"><option>Post</option><option>GLS</option></select>
+<textarea id="zeiten" placeholder="Öffnungszeiten&#10;Mo-Fr: 08:00 - 18:00&#10;Sa: 09:00 - 13:00&#10;So: Geschlossen"></textarea>
+<div style="display:flex;gap:8px">
+<div style="flex:1"><label>Versandschluss Paket 📦</label><input id="schluss_paket" placeholder="z.B. 17:30" type="time"></div>
+<div style="flex:1"><label>Versandschluss Brief ✉️</label><input id="schluss_brief" placeholder="z.B. 18:00" type="time"></div>
+</div>
+<button onclick="addShop()">Shop speichern</button>
+</div>
+
+<div class="filter-box">
+<p><b>Shop wählen:</b></p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+<button class="small ghost active" id="f-all" onclick="setFilter('all')">Alle Shops</button>
+<button class="small ghost" id="f-post" onclick="setFilter('Post')">📮 Nur Post</button>
+<button class="small ghost" id="f-gls" onclick="setFilter('GLS')">📦 Nur GLS</button>
+</div>
+</div>
+
+<div class="topbar">
+<input id="search" placeholder="🔍 Suche nach Name oder Adresse..." oninput="render()" style="flex:1;min-width:140px;margin:0;padding:10px 12px;border-radius:8px;border:1px solid #234650;background:#0f1e24;color:#e8e8e8">
+</div>
+<div id="summary" style="background:#0f1e24;padding:1rem;border-radius:12px;margin-bottom:1rem;text-align:center;border:1px solid #1e3a44"></div>
+<div id="list"></div>
+<p id="load-info" style="text-align:center;opacity:.4;font-size:.8rem;margin-top:1rem"></p>
+</div>
+
+<script>
+let shops=[];let filter='all';let editing=-1;let openId=-1;let map=null;let markers=[];let geoCache={};
+function normalize(s){
+  return {
+    name: s.name || s.titel || "Ohne Name",
+    adresse: s.adresse || s.address || s.ort || "",
+    shop: s.shop || s.typ || "Post",
+    zeiten: s.zeiten || s.oeffnungszeiten || s.opening || "",
+    schluss_paket: s.schluss_paket || s.paket || "",
+    schluss_brief: s.schluss_brief || s.brief || "",
+    lat: s.lat || null,
+    lon: s.lon || null
+  };
+}
+async function load(){
+  try{
+    let res = await fetch('delivery.json');
+    if(res.ok){
+      let data = await res.json();
+      let arr = Array.isArray(data) ? data : (data.shops || data.delivery || []);
+      if(arr.length>0){ shops = arr.map(normalize); document.getElementById('load-info').innerText=`Geladen aus delivery.json: ${shops.length} Shops`; initMap(); render(); geocodeAll(); return; }
+    }
+  }catch(e){}
+  shops = JSON.parse(localStorage.getItem('delivery')||'[]').map(normalize);
+  document.getElementById('load-info').innerText=`Geladen aus Browser-Speicher: ${shops.length} Shops`;
+  initMap(); render(); geocodeAll();
+}
+function save(){localStorage.setItem('delivery',JSON.stringify(shops));render();updateMap()}
+function addShop(){
+  let n=document.getElementById('name').value.trim();
+  if(!n) return alert('Wie heißt der Shop?');
+  shops.unshift({name:n,adresse:document.getElementById('adresse').value.trim(),shop:document.getElementById('shop').value,zeiten:document.getElementById('zeiten').value.trim(),schluss_paket:document.getElementById('schluss_paket').value,schluss_brief:document.getElementById('schluss_brief').value,lat:null,lon:null});
+  ['name','adresse','zeiten','schluss_paket','schluss_brief'].forEach(id=>document.getElementById(id).value='');
+  save(); geocodeAll();
+}
+function setFilter(f){filter=f;['all','post','gls'].forEach(k=>{let el=document.getElementById('f-'+k); if(el) el.classList.toggle('active', (k==='all'&&f==='all')||(k==='post'&&f==='Post')||(k==='gls'&&f==='GLS'))});render();updateMap()}
+function toggleOpen(i){openId=openId===i?-1:i;render()}
+function editShop(i){editing=i;render()}
+function saveEdit(i){shops[i].name=document.getElementById('edit-name-'+i).value;shops[i].adresse=document.getElementById('edit-adresse-'+i).value;shops[i].shop=document.getElementById('edit-shop-'+i).value;shops[i].zeiten=document.getElementById('edit-zeiten-'+i).value;shops[i].schluss_paket=document.getElementById('edit-paket-'+i).value;shops[i].schluss_brief=document.getElementById('edit-brief-'+i).value;shops[i].lat=null;shops[i].lon=null;editing=-1;save();geocodeAll()}
+function cancelEdit(){editing=-1;render()}
+function del(i){if(confirm(`"${shops[i].name}" wirklich löschen?`)){shops.splice(i,1);save()}}
+function badge(s){ return s.shop==='GLS' ? `<span class="badge gls">📦 GLS</span>` : `<span class="badge post">📮 POST</span>`; }
+function schlussAnzeige(v){ if(!v || v==='-') return '—'; return v + ' Uhr'; }
+
+// --- OSM KARTE ---
+function initMap(){
+  if(map) return;
+  // Start: Dresden, wird später auf deine Shops gezoomt
+  map = L.map('map').setView([51.0504, 13.7373], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(map);
+}
+function makeIcon(shop){
+  let cls = shop==='GLS' ? 'pin-gls' : 'pin-post';
+  let emoji = shop==='GLS' ? '📦' : '📮';
+  return L.divIcon({className:'', html:`<div class="${cls}"><span>${emoji}</span></div>`, iconSize:[30,30], iconAnchor:[15,30], popupAnchor:[0,-30]});
+}
+function updateMap(){
+  if(!map) return;
+  markers.forEach(m=>map.removeLayer(m)); markers=[];
+  let shown = shops.filter(s=> filter==='all' || s.shop===filter).filter(s=> s.lat && s.lon);
+  shown.forEach((s)=>{
+    let marker = L.marker([s.lat, s.lon], {icon: makeIcon(s.shop)}).addTo(map);
+    marker.bindPopup(`<b>${s.shop==='GLS'?'📦':'📮'} ${s.name}</b><br>📍 ${s.adresse}<br><br>📦 Paket bis: <b>${schlussAnzeige(s.schluss_paket)}</b><br>✉️ Brief bis: <b>${schlussAnzeige(s.schluss_brief)}</b><br><br><span style="opacity:.7;white-space:pre-wrap">${s.zeiten}</span>`);
+    markers.push(marker);
+  });
+  if(shown.length>0){
+    let group = L.featureGroup(markers);
+    map.fitBounds(group.getBounds().pad(0.3));
+    document.getElementById('map-info').innerText = `${shown.length} von ${shops.length} Shops auf der Karte`;
+  } else {
+    document.getElementById('map-info').innerText = `Noch keine Shops mit Adresse auf der Karte. Adresse eintragen, dann erscheinen sie automatisch.`;
+  }
+}
+function focusOnShop(i){
+  let s = shops[i];
+  if(s.lat && s.lon){ map.setView([s.lat, s.lon], 16); window.scrollTo({top:0, behavior:'smooth'}); }
+  else { alert('Für diesen Shop wurde noch keine Position gefunden. Prüf mal die Adresse.'); }
+}
+async function geocodeOne(s){
+  if(s.lat && s.lon) return;
+  if(!s.adresse) return;
+  if(geoCache[s.adresse]){ s.lat=geoCache[s.adresse].lat; s.lon=geoCache[s.adresse].lon; return; }
+  try{
+    let res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(s.adresse)}&limit=1`);
+    let data = await res.json();
+    if(data && data[0]){ s.lat=parseFloat(data[0].lat); s.lon=parseFloat(data[0].lon); geoCache[s.adresse]={lat:s.lat,lon:s.lon}; }
+  }catch(e){}
+}
+async function geocodeAll(){
+  for(let s of shops){ await geocodeOne(s); await new Promise(r=>setTimeout(r,300)); }
+  updateMap();
+  localStorage.setItem('delivery',JSON.stringify(shops));
+}
+// --- LISTE ---
+function render(){
+  let q=(document.getElementById('search').value||'').toLowerCase();
+  let list=document.getElementById('list');let sum=document.getElementById('summary');
+  let postCount=shops.filter(s=>s.shop==='Post').length;let glsCount=shops.filter(s=>s.shop==='GLS').length;
+  sum.innerHTML=`<b>${shops.length} Shops</b> &nbsp;•&nbsp; 📮 ${postCount} Post &nbsp;•&nbsp; 📦 ${glsCount} GLS ${filter!=='all'?` &nbsp;•&nbsp; <span style="color:#3aafb0">Zeige: ${filter}</span>`:''}`;
+  let shown=shops.map((r,idx)=>({r,idx})).filter(({r})=>r.name.toLowerCase().includes(q)||r.adresse.toLowerCase().includes(q)||r.shop.toLowerCase().includes(q));
+  if(filter!=='all') shown=shown.filter(({r})=>r.shop===filter);
+  if(shown.length===0){list.innerHTML=`<p style="text-align:center;opacity:.4;padding:2rem">Kein Shop gefunden${filter!=='all'?` für "${filter}"`:''}.<br>Leg oben einen neuen an! 📦</p>`;return}
+  list.innerHTML=shown.map(({r,idx:i})=>{
+    if(editing===i){
+      return `<div class="card"><label>Name</label><input class="editinput" id="edit-name-${i}" value="${r.name}"><label>Adresse</label><input class="editinput" id="edit-adresse-${i}" value="${r.adresse}"><label>Shop</label><select class="editinput" id="edit-shop-${i}"><option ${r.shop==='Post'?'selected':''}>Post</option><option ${r.shop==='GLS'?'selected':''}>GLS</option></select><label>Öffnungszeiten</label><textarea class="editinput" id="edit-zeiten-${i}">${r.zeiten}</textarea><div style="display:flex;gap:8px"><div style="flex:1"><label>Versandschluss Paket</label><input class="editinput" id="edit-paket-${i}" type="time" value="${r.schluss_paket}"></div><div style="flex:1"><label>Versandschluss Brief</label><input class="editinput" id="edit-brief-${i}" type="time" value="${r.schluss_brief}"></div></div><div class="row"><button class="small" style="background:#3aafb0;color:#071014;font-weight:800" onclick="saveEdit(${i})">✅ Speichern</button><button class="small" onclick="cancelEdit()">Abbrechen</button></div></div>`;
+    }
+    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div><b style="font-size:1.1rem">${r.name}</b><div style="font-size:.9rem;opacity:.7;margin-top:4px">📍 ${r.adresse||'Keine Adresse'}</div></div>${badge(r)}</div>
+    <div class="info-box"><div class="info"><span>📦 VERSANDSCHLUSS PAKET</span><b>${schlussAnzeige(r.schluss_paket)}</b></div><div class="info"><span>✉️ VERSANDSCHLUSS BRIEF</span><b>${schlussAnzeige(r.schluss_brief)}</b></div></div>
+    <div class="details ${openId===i?'open':''}"><b>🕐 Öffnungszeiten:</b><br>${r.zeiten||'Keine Öffnungszeiten eingetragen'}</div>
+    <div class="row"><button class="small" onclick="toggleOpen(${i})">${openId===i?'Zuklappen ▲':'Öffnungszeiten ansehen ▼'}</button><button class="small" onclick="focusOnShop(${i})">🗺️ Auf Karte zeigen</button><button class="small" onclick="editShop(${i})">✏️ Bearbeiten</button><button class="small" onclick="del(${i})">Löschen</button></div></div>`;
+  }).join('');
+}
+load();
+</script></body></html>
