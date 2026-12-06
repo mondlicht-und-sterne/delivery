@@ -1,17 +1,19 @@
 [
   {
-    "name": "Post Filiale Hauptbahnhof",
-    "adresse": "Wiener Platz 4, 01069 Dresden",
-    "lat": 51.0408,
-    "lon": 13.7321,
+    "name": "Postfiliale 435, REWE Markt",
+    "adresse": "Meißner Str. 475, 01445 Radebeul",
+    "lat": 51.11798,
+    "lon": 13.598536,
     "shop": "Post",
-    "zeiten": "Mo-Fr: 08:00 - 18:00\nSa: 09:00 - 13:00\nSo: Geschlossen",
+    "zeiten": "Mo-Fr: 08:00 - 20:00\nSa: 08:00 - 2ß:00\nSo: geschlossen",
     "schluss_paket": "17:30",
     "schluss_brief": "18:00"
   },
   {
-    "name": "GLS PaketShop Kiosk am Markt",
-    "adresse": "Marktstraße 12, 01067 Dresden",
+    "name": "GLS PaketShop, PRIMA KIOSK",
+    "adresse": "Sternstraße 19, 01139 Dresden",
+    "lat": 51.07903,
+    "lon": 13.711032,
     "shop": "GLS",
     "zeiten": "Mo-Fr: 07:00 - 20:00\nSa: 08:00 - 18:00\nSo: 10:00 - 14:00",
     "schluss_paket": "18:00",
