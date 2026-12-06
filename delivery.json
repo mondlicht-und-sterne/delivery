@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Post Filiale Hauptbahnhof",
+    "adresse": "Wiener Platz 4, 01069 Dresden",
+    "lat": 51.0408,
+    "lon": 13.7321,
+    "shop": "Post",
+    "zeiten": "Mo-Fr: 08:00 - 18:00\nSa: 09:00 - 13:00\nSo: Geschlossen",
+    "schluss_paket": "17:30",
+    "schluss_brief": "18:00"
+  },
+  {
+    "name": "GLS PaketShop Kiosk am Markt",
+    "adresse": "Marktstraße 12, 01067 Dresden",
+    "shop": "GLS",
+    "zeiten": "Mo-Fr: 07:00 - 20:00\nSa: 08:00 - 18:00\nSo: 10:00 - 14:00",
+    "schluss_paket": "18:00",
+    "schluss_brief": "-"
+  }
+]
