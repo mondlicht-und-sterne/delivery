@@ -6,8 +6,8 @@
     "lon": 13.598536,
     "shop": "Post",
     "zeiten": "Mo-Fr: 08:00 - 20:00\nSa: 08:00 - 2ß:00\nSo: geschlossen",
-    "schluss_paket": "17:30",
-    "schluss_brief": "18:00"
+    "schluss_paket": "Mo-Fr 16:00, Sa 11:00",
+    "schluss_brief": "Mo-Fr 16:00, Sa 11:00"
   },
   {
     "name": "GLS PaketShop, PRIMA KIOSK",
